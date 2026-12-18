@@ -1,0 +1,8 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+model_cache/
+vector_data/
+.env
+*.log

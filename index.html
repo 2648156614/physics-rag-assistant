@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大学物理 · AI助教</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f8f7;color:#17332f;font:16px/1.65 system-ui,'Microsoft YaHei',sans-serif}header{padding:22px 5%;background:white;border-bottom:1px solid #dce6e2}header strong{font-size:24px}header span{margin-left:14px;color:#647d75}main{max-width:1200px;margin:28px auto;display:grid;grid-template-columns:300px 1fr;gap:24px;padding:0 20px}aside,.chat{background:white;border:1px solid #e0e9e5;border-radius:18px;padding:24px}h2{font-size:18px;margin:0 0 12px}p{color:#647d75}button,.upload{border:0;border-radius:10px;background:#176b58;color:white;padding:12px 16px;cursor:pointer;font:inherit}button:disabled{opacity:.5;cursor:wait}.upload{display:block;text-align:center}input[type=file]{display:none}.doc{padding:12px 0;border-bottom:1px solid #e6eeeb;overflow-wrap:anywhere}.doc button{background:#eef4f1;color:#365b50;padding:2px 8px;margin-left:8px;font-size:12px}.hint{font-size:13px;color:#617b71}.status{padding:10px;border-radius:8px;background:#f0f5f2;margin-bottom:14px}.examples{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.examples button{background:#edf5f1;color:#286450;font-size:14px;padding:8px 12px}#messages{min-height:290px;max-height:55vh;overflow:auto}.bubble{padding:18px;margin:12px 0;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f8}.bubble.user{background:#e3f3eb}.label{font-size:12px;font-weight:bold;color:#547a69;margin-bottom:6px}.compose{display:flex;gap:10px;margin-top:18px}textarea{resize:vertical;min-height:85px;flex:1;border:1px solid #ceddd5;border-radius:10px;padding:12px;font:inherit;width:100%}.foot{font-size:12px;margin-top:12px;color:#73897e}@media(max-width:750px){main{grid-template-columns:1fr}header span{display:block;margin:0}#messages{max-height:none}.compose{flex-direction:column}}
+</style>
+<header><strong>大学物理 · AI助教</strong><span>第一章 / 运动学学习演示</span></header>
+<main><aside><h2>课程资料</h2><p>上传矢量、质点运动、圆周运动与相对运动课件。</p><label class="upload">＋ 添加 PDF<input id="files" type="file" accept=".pdf" multiple></label><div id="docs"></div><p class="hint">资料保留在当前页面内存中，刷新后需重新上传。提问时，提取出的资料文字会发送给配置的模型服务。</p><div id="status" class="status">正在检查模型配置…</div><button id="export">导出演示记录</button></aside>
+<section class="chat"><h2>从一个问题开始</h2><p>解释概念、理解公式，或安排今天的复习。</p><div class="examples"><button>位移和路程有什么区别？请给出例子和资料来源。</button><button>匀速圆周运动为什么还有加速度？</button><button>我只有30分钟，向量基础薄弱，应该如何复习？</button><button>作业占总成绩多少？迟交怎么扣分？</button></div><div id="messages"><div class="bubble"><div class="label">助教</div>请先上传课程PDF，再输入问题。我会结合资料回答；资料没有说明的课程规则，需要向老师确认。</div></div><form id="form" class="compose"><textarea id="question" placeholder="输入你的问题，例如：速度与加速度有什么区别？" required maxlength="4000"></textarea><button id="send">发送</button></form><div class="foot">演示版 · 页码指PDF页序号 · 回答及公式需对照原课件核对</div></section></main>
+<style>
+.answer{white-space:pre-wrap;line-height:1.9}.answer strong{font-weight:700;color:#163f33}.answer mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:8px 0}.answer mjx-container{font-size:110%!important}.answer .section-title{display:block;font-size:1.1em;font-weight:700;margin-top:12px}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]'],['$$','$$']]},svg:{fontCache:'global'},startup:{typeset:false}};
+let mathQueue=Promise.resolve();
+function typesetAnswer(el){if(!window.MathJax.typesetPromise)return;mathQueue=mathQueue.then(()=>window.MathJax.startup.promise).then(()=>{if(el.isConnected)return window.MathJax.typesetPromise([el])}).catch(()=>{console.warn('公式渲染失败，保留原文')})}
+function renderAnswer(el,text){
+  // 保留公式内容，并只通过文本节点构建排版，避免执行模型返回的HTML。
+  const chunks=String(text).split(/(\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$\$[\s\S]*?\$\$|\$[^$\n]+\$)/g);
+  chunks.forEach((chunk,i)=>{if(i%2){el.append(document.createTextNode(chunk));return}
+    chunk.split(/(\*\*[^*\n]+\*\*|^#{1,6} .+$)/gm).forEach(part=>{
+      if(part.startsWith('**')&&part.endsWith('**')){let strong=document.createElement('strong');strong.textContent=part.slice(2,-2);el.append(strong)}
+      else if(/^#{1,6} /.test(part)){let title=document.createElement('span');title.className='section-title';title.textContent=part.replace(/^#{1,6} /,'');el.append(title)}
+      else el.append(document.createTextNode(part));
+    });
+  });typesetAnswer(el);
+}
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" onload="document.querySelectorAll('.answer').forEach(typesetAnswer)" onerror="document.querySelector('.foot').textContent='公式排版组件加载失败，请检查网络后刷新；回答原文仍可查看。'"></script>
+<script>
+const $=s=>document.querySelector(s);let documents=[],history=[],busy=false;
+const vectorNote=document.createElement('p');vectorNote.className='hint';vectorNote.textContent='本地语义检索已接入。首次上传需下载模型并生成向量，请查看PowerShell进度；相同资料再次上传会复用缓存。';$('aside').insertBefore(vectorNote,$('#docs'));
+const vectorObserver=new MutationObserver(()=>{for(let i=0;i<documents.length;i++){const d=documents[i],el=$('#docs').children[i];if(el&&d.vectorChunks&&!el.querySelector('.vector-detail')){const detail=document.createElement('div');detail.className='hint vector-detail';detail.textContent='✓ '+d.vectorChunks+'个向量片段 · '+(d.vectorCached?'已复用本地缓存':'已生成并保存');el.append(detail)}}});vectorObserver.observe($('#docs'),{childList:true});
+let answerLanguage='zh',learningPreference='';
+const toolbar=document.createElement('div');toolbar.className='examples';
+const lang=document.createElement('button');lang.type='button';lang.textContent='回答语言：中文';lang.onclick=()=>{answerLanguage=answerLanguage==='zh'?'en':'zh';lang.textContent='回答语言：'+(answerLanguage==='zh'?'中文':'English')};
+const preferenceButton=document.createElement('button');preferenceButton.type='button';preferenceButton.textContent='▶ 确认学习偏好 / 复习主题';
+const preferencePanel=document.createElement('div');preferencePanel.hidden=true;
+const preferenceInput=document.createElement('textarea');preferenceInput.placeholder='例如：今天有30分钟，复习速度和加速度，希望先讲概念，再做一道题。';preferenceInput.maxLength=1000;preferenceInput.setAttribute('aria-label','学习时间、复习主题和偏好');
+const confirmPreference=document.createElement('button');confirmPreference.type='button';confirmPreference.textContent='保存学习偏好';confirmPreference.onclick=()=>{learningPreference=preferenceInput.value.trim();preferencePanel.hidden=true;preferenceButton.textContent=learningPreference?'✓ 学习偏好已保存 / 点击修改':'▶ 确认学习偏好 / 复习主题'};
+preferencePanel.append(preferenceInput,confirmPreference);preferenceButton.onclick=()=>preferencePanel.hidden=!preferencePanel.hidden;
+const clear=document.createElement('button');clear.type='button';clear.textContent='清除对话';clear.onclick=()=>{if(busy)return;history=[];$('#messages').replaceChildren();bubble('assistant','对话已清除，课程资料仍可使用。')};
+toolbar.append(lang,preferenceButton,clear);$('.chat').insertBefore(toolbar,$('#messages'));$('.chat').insertBefore(preferencePanel,$('#messages'));
+function bubble(role,text){let el=document.createElement('div');el.className='bubble '+role;let label=document.createElement('div');label.className='label';label.textContent=role==='user'?'你':'助教';el.append(label);let content=document.createElement('div');el.append(content);$('#messages').append(el);if(role==='assistant'){content.className='answer';renderAnswer(content,text)}else content.textContent=text;el.scrollIntoView({block:'nearest'});return el}
+async function api(path,data){if(path==='/api/chat'){data.language=answerLanguage;data.preference=learningPreference}let r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let v=await r.json();if(!r.ok)throw Error(v.error||'请求失败');if(path==='/api/chat'&&v.sources?.length){v.answer+='\n\n本次检索范围（不代表每一页都支持答案）：\n'+v.sources.map(s=>s.name+' · 第'+s.page+'页').join('；')}return v}
+function renderDocs(){let box=$('#docs');box.replaceChildren();documents.forEach((d,i)=>{let el=document.createElement('div');el.className='doc';el.textContent=d.name+' · '+d.pages.length+'页';let b=document.createElement('button');b.textContent='移除';b.disabled=busy;b.onclick=()=>{documents.splice(i,1);history=[];renderDocs()};el.append(b);if(d.emptyPages){let p=document.createElement('div');p.className='hint';p.textContent=d.emptyPages+'页未提取到文字，图片和部分公式可能无法读取。';el.append(p)}box.append(el)})}
+$('#files').onchange=async e=>{if(busy)return;busy=true;$('#send').disabled=true;try{for(let file of e.target.files){if(file.size>15*1024*1024)throw Error('文件超过15MB：'+file.name);$('#status').textContent='正在解析 '+file.name;let data=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(file)});let doc=await api('/api/pdf',{name:file.name,data});documents.push(doc);history=[];renderDocs()}$('#status').textContent='资料已加载，可以提问。'}catch(err){$('#status').textContent=err.message}finally{busy=false;$('#send').disabled=false;e.target.value='';renderDocs()}};
+document.querySelectorAll('.examples button').forEach(b=>b.onclick=()=>{$('#question').value=b.textContent;$('#question').focus()});
+$('#form').onsubmit=async e=>{
+e.preventDefault();if(busy)return;if(!documents.length){$('#status').textContent='请先上传课程PDF。';return}
+let question=$('#question').value.trim();if(!question)return;busy=true;$('#send').disabled=true;$('#files').disabled=true;renderDocs();bubble('user',question);
+let pending=bubble('assistant','正在检索课件并等待模型开始回答…');let content=pending.querySelector('.answer');let answer='',sources=[],warning='',complete=false;
+function showText(){const box=$('#messages');const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<100;content.textContent=answer;if(nearBottom)box.scrollTop=box.scrollHeight}
+try{
+ const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,documents,history,language:answerLanguage,preference:learningPreference,stream:true})});
+ if(!response.ok){let value=await response.json();throw Error(value.error||'请求失败')}
+ if(!(response.headers.get('Content-Type')||'').includes('text/event-stream')){const value=await response.json();answer=value.answer;sources=value.sources||[];complete=true}
+ else{
+  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
+  function event(block){for(const line of block.split('\n')){if(!line.startsWith('data:'))continue;const value=JSON.parse(line.slice(5).trim());if(value.type==='delta'){answer+=value.text;showText()}else if(value.type==='sources')sources=value.sources||[];else if(value.type==='warning')warning=value.text;else if(value.type==='error')throw Error(value.text);else if(value.type==='done')complete=true}}
+  function drain(){let split;while((split=buffer.indexOf('\n\n'))>=0){const block=buffer.slice(0,split);buffer=buffer.slice(split+2);event(block)}}
+  try{while(true){const {value,done}=await reader.read();if(done){buffer+=decoder.decode();drain();break}buffer+=decoder.decode(value,{stream:true});drain()}}catch(err){await reader.cancel().catch(()=>{});throw err}finally{reader.releaseLock()}
+ }
+ if(!complete)throw Error('连接提前结束，回答可能不完整，请重试。');
+ if(!answer)throw Error('模型没有返回回答，请重试。');
+ if(warning)answer+='\n\n提示：'+warning;
+ if(sources.length)answer+='\n\n本次检索范围（不代表每一页都支持答案）：\n'+sources.map(s=>s.name+' · 第'+s.page+'页').join('；');
+ content.replaceChildren();renderAnswer(content,answer);history.push({role:'user',content:question},{role:'assistant',content:answer});$('#question').value='';
+}catch(err){content.replaceChildren();renderAnswer(content,(answer?answer+'\n\n':'')+'提示：'+err.message)}
+finally{busy=false;$('#send').disabled=false;$('#files').disabled=false;renderDocs()}
+};
+$('#export').onclick=()=>{let text='大学物理AI助教演示\n资料：'+documents.map(d=>d.name).join('、')+'\n\n'+history.map(m=>(m.role==='user'?'学生':'助教')+'：'+m.content).join('\n\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='大学物理助教演示.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+fetch('/api/status').then(r=>r.json()).then(v=>$('#status').textContent=v.configured?'模型已配置，请上传资料。':'尚未配置模型API，请按README配置后重启。').catch(()=>$('#status').textContent='后台未启动，请按README启动服务。');
+</script>
+<link rel="stylesheet" href="/poster.css">
+<script src="/poster.js"></script>
+</html>
