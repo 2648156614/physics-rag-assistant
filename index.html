@@ -51,7 +51,7 @@ let question=$('#question').value.trim();if(!question)return;busy=true;$('#send'
 let pending=bubble('assistant','正在检索课件并等待模型开始回答…');let content=pending.querySelector('.answer');let answer='',sources=[],warning='',complete=false;
 function showText(){const box=$('#messages');const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<100;content.textContent=answer;if(nearBottom)box.scrollTop=box.scrollHeight}
 try{
- const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,documents,history,language:answerLanguage,preference:learningPreference,stream:true})});
+ const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,docIds:documents.map(d=>d.docId),history,language:answerLanguage,preference:learningPreference,stream:true})});
  if(!response.ok){let value=await response.json();throw Error(value.error||'请求失败')}
  if(!(response.headers.get('Content-Type')||'').includes('text/event-stream')){const value=await response.json();answer=value.answer;sources=value.sources||[];complete=true}
  else{
@@ -70,6 +70,34 @@ finally{busy=false;$('#send').disabled=false;$('#files').disabled=false;renderDo
 };
 $('#export').onclick=()=>{let text='大学物理AI助教演示\n资料：'+documents.map(d=>d.name).join('、')+'\n\n'+history.map(m=>(m.role==='user'?'学生':'助教')+'：'+m.content).join('\n\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download='大学物理助教演示.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 fetch('/api/status').then(r=>r.json()).then(v=>$('#status').textContent=v.configured?'模型已配置，请上传资料。':'尚未配置模型API，请按README配置后重启。').catch(()=>$('#status').textContent='后台未启动，请按README启动服务。');
+</script>
+<style>
+.learning-panel{border-top:1px solid #dce6e2;margin-top:30px;padding-top:24px}.learning-settings{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.learning-settings input{border:1px solid #ceddd5;border-radius:8px;padding:10px;font:inherit;max-width:100%}.learning-settings input[type=text]{flex:1;min-width:180px}.learning-settings input[type=number]{width:90px}.learning-options label{display:block;padding:9px;background:#f0f5f8;border-radius:8px;margin:8px 0;cursor:pointer}.learning-result{white-space:pre-wrap;margin:15px 0}.learning-panel button{margin:4px 5px 4px 0}.learning-question{padding:14px;border-radius:10px;background:#edf4fa;margin-top:10px}
+</style>
+<script>
+// A separate learning workflow; ordinary chat and P1 caching remain unchanged.
+const learningPanel=document.createElement('section');learningPanel.className='learning-panel';
+learningPanel.innerHTML=`<h2>学习小测 · 3题闭环</h2><p class="hint">已审核题库选题 → 规则批改 → 本次表现报告 → 复习建议。先上传圆周运动或质点运动课件。</p><div class="learning-settings"><input id="learn-goal" type="text" aria-label="学习目标" maxlength="500" value="理解圆周运动与向心加速度"><label>时间 <input id="learn-minutes" type="number" min="1" max="180" value="20" aria-label="时间预算，分钟"> 分钟</label></div><button id="learn-start">开始新小测</button><button id="learn-restore">恢复上次任务</button><div id="learn-status" role="status" class="hint"></div><div id="learn-feedback" class="learning-result"></div><form id="learn-form" hidden><div id="learn-question" class="learning-question"></div><div id="learn-input" class="learning-options"></div><button id="learn-submit">提交答案</button></form><div id="learn-report" class="learning-result"></div>`;
+$('.chat').append(learningPanel);
+let learningState=null,learningBusy=false;
+const learningKey='physics-learning-session',pendingKey='physics-learning-pending';
+function learnStorage(key,value){try{if(value===undefined)return localStorage.getItem(key);if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{}return null}
+async function learningRequest(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const value=await r.json();if(!r.ok){const message=typeof value.error==='string'?value.error:value.error?.message;if(path==='/api/learning/answer'&&[400,409].includes(r.status))learnStorage(pendingKey,null);throw Error(message||'学习请求失败')}return value}
+function showLearning(value){
+ learningState=value;learnStorage(learningKey,value.session_id);$('#learn-status').textContent='任务进度：'+value.answered+'/'+value.total+' · '+(value.phase==='completed'?'已完成':'等待作答');
+ $('#learn-form').hidden=!value.question;$('#learn-input').replaceChildren();$('#learn-report').replaceChildren();
+ if(value.feedback){$('#learn-feedback').textContent=(value.feedback.correct?'✓ 回答正确':'需要复习')+' · 得分 '+value.feedback.score+'\n'+value.feedback.explanation+'\n'+value.feedback.sources.map(s=>s.document_name+' 第'+s.page+'页').join('；')}
+ if(value.question){const q=value.question;$('#learn-question').textContent=q.stem;
+  if(q.type==='single_choice'){q.options.forEach(o=>{const label=document.createElement('label'),radio=document.createElement('input');radio.type='radio';radio.name='learning-option';radio.value=o.id;radio.required=true;label.append(radio,document.createTextNode(' '+o.id+'. '+o.text));$('#learn-input').append(label)})}
+  else{const input=document.createElement('input'),unit=document.createElement('input');input.id='learning-value';input.type='text';input.required=true;input.placeholder='数值，例如8';input.setAttribute('aria-label','数值答案');unit.id='learning-unit';unit.value=q.answer_format.required_unit;unit.required=true;unit.setAttribute('aria-label','答案单位');$('#learn-input').append(input,unit)}
+ }
+ if(value.report){const report=value.report,plan=value.plan;const lines=['本次小测报告：'+report.total_score+'/'+report.max_score+'分',report.note,''];report.items.forEach((item,i)=>lines.push((i+1)+'. '+item.stem+'\n作答：'+(item.answer.option_id??(item.answer.value+' '+item.answer.unit))+' · '+(item.correct?'正确':'需复习')+' · '+item.score+'分\n'+item.explanation));lines.push('');Object.entries(report.knowledge).forEach(([name,k])=>lines.push(name+'：答对 '+k.correct+'/'+k.attempted+'；'+k.assessment));lines.push('\n复习安排（剩余预算 '+plan.remaining_minutes+' 分钟）：');plan.steps.forEach(s=>lines.push(s.minutes+'分钟 · '+s.knowledge_ids.join('、')+' · '+s.action+'\n'+s.sources.map(x=>x.document_name+' 第'+x.page+'页').join('；')));lines.push('\n总结（'+(plan.mode==='model'?'AI辅助表述':'规则模板')+'）：'+plan.summary);$('#learn-report').textContent=lines.join('\n')}
+}
+async function learningAction(action){if(learningBusy)return;learningBusy=true;learningPanel.querySelectorAll('button').forEach(b=>b.disabled=true);try{await action()}catch(err){$('#learn-status').textContent=err.message+'（未确认成功的提交可用原ID重试）'}finally{learningBusy=false;learningPanel.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+$('#learn-start').onclick=()=>learningAction(async()=>{if(!documents.length)throw Error('请先上传课程PDF');const value=await learningRequest('/api/learning/start',{goal:$('#learn-goal').value,time_budget_minutes:Number($('#learn-minutes').value),docIds:documents.map(d=>d.docId)});learnStorage(pendingKey,null);$('#learn-feedback').textContent='';showLearning(value)});
+$('#learn-restore').onclick=()=>learningAction(async()=>{const id=learnStorage(learningKey);if(!id)throw Error('没有本机保存的学习任务');const pending=learnStorage(pendingKey);let value;if(pending){const request=JSON.parse(pending);value=await learningRequest('/api/learning/answer',request);learnStorage(pendingKey,null)}else value=await learningRequest('/api/learning/session/'+encodeURIComponent(id));showLearning(value)});
+$('#learn-form').onsubmit=e=>{e.preventDefault();learningAction(async()=>{let request;const stored=learnStorage(pendingKey);if(stored)request=JSON.parse(stored);else{const q=learningState.question;const answer=q.type==='single_choice'?{option_id:learningPanel.querySelector('input[name="learning-option"]:checked')?.value}:{value:$('#learning-value').value,unit:$('#learning-unit').value};request={session_id:learningState.session_id,submission_id:crypto.randomUUID(),question_id:q.question_id,answer};learnStorage(pendingKey,JSON.stringify(request))}try{const value=await learningRequest('/api/learning/answer',request);learnStorage(pendingKey,null);showLearning(value)}catch(err){throw err}})};
+if(learnStorage(learningKey))$('#learn-status').textContent='检测到上次任务，可点击“恢复上次任务”；无需重新上传课件即可继续已冻结的小测。';
 </script>
 <link rel="stylesheet" href="/poster.css">
 <script src="/poster.js"></script>

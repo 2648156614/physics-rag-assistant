@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "bank_version": "physics-ch1-v1",
+  "questions": [
+    {
+      "question_id": "circular-001",
+      "revision": 1,
+      "status": "approved",
+      "topic": "circle",
+      "knowledge_ids": [
+        "法向加速度"
+      ],
+      "difficulty": "basic",
+      "max_score": 1,
+      "public": {
+        "type": "single_choice",
+        "stem": "圆周运动的法向加速度主要反映什么变化？",
+        "options": [
+          {
+            "id": "A",
+            "text": "速度大小"
+          },
+          {
+            "id": "B",
+            "text": "速度方向"
+          },
+          {
+            "id": "C",
+            "text": "质量"
+          },
+          {
+            "id": "D",
+            "text": "时间单位"
+          }
+        ]
+      },
+      "grading": {
+        "method": "exact_option",
+        "correct_option_id": "B"
+      },
+      "teaching": {
+        "explanation": "课件第8页指出：法向加速度反映速度方向变化的快慢。",
+        "wrong_option_tags": {
+          "A": "需要复习：法向加速度",
+          "C": "需要复习：法向加速度",
+          "D": "需要复习：法向加速度"
+        },
+        "origin": "基于课件概念/公式自编，数值并非课件原题",
+        "source_status": "verified",
+        "sources": [
+          {
+            "doc_id": "d071e64a9d52e0f45bebd0b36c96c204cba2da780be0fe72aaff5569f9f5b4e9",
+            "document_name": "1-2 圆周运动.pdf",
+            "page": 8,
+            "evidence": "第一章     质点运动学 \n 1-2 圆周运动 \n物理学 \n第六版 \n8 \nntdd eeta  vv \nne\nr\no\n1v\n1te\n\n2v\n2te\n切向单位矢量的时间变化率？ \ntt\nΔ 0 Δ 0\nΔ Δ Δlim = limΔ Δ Δtt eett \nt\ne\nd\nd t\n\n法向加速度 切向加速度 \nA \n反映速度方向变化的快慢 \nna\n反映速度大小变化的快慢 \na\nt\nnΔ 0\nΔd lim =d Δe et  \nt\nn Δ 0\nΔlim Δee  \n1te\n2te\nte\n\n法向单\n位矢量"
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "circular-002",
+      "revision": 1,
+      "status": "approved",
+      "topic": "circle",
+      "knowledge_ids": [
+        "向心加速度计算"
+      ],
+      "difficulty": "basic",
+      "max_score": 1,
+      "public": {
+        "type": "numeric",
+        "stem": "质点以4 m/s的速率沿半径2 m的圆周运动，向心加速度大小是多少？",
+        "answer_format": {
+          "value_type": "decimal",
+          "required_unit": "m/s^2"
+        }
+      },
+      "grading": {
+        "method": "numeric_tolerance",
+        "expected_value": "8",
+        "canonical_unit": "m/s^2",
+        "accepted_units": [
+          "m/s^2",
+          "m/s²"
+        ],
+        "absolute_tolerance": "0.01",
+        "relative_tolerance": "0.001"
+      },
+      "teaching": {
+        "explanation": "由a_n=v²/r=4²/2=8 m/s²。",
+        "wrong_option_tags": {},
+        "origin": "基于课件概念/公式自编，数值并非课件原题",
+        "source_status": "verified",
+        "sources": [
+          {
+            "doc_id": "d071e64a9d52e0f45bebd0b36c96c204cba2da780be0fe72aaff5569f9f5b4e9",
+            "document_name": "1-2 圆周运动.pdf",
+            "page": 10,
+            "evidence": "第一章     质点运动学 \n 1-2 圆周运动 \n物理学 \n第六版 \n10 \nta tn   n0lim v\nr\nv\nr\nv 2\n  tst 0lim\nnnaa nn\n\nr\nv2\n\nta t   ||lim τ0τ v\ntt \n\n\nv\n0\nlim\ntd\ndv\nτtτaa  ddv \nτtnτanaa n\n\nd\ndv\nr\nv2\n \n加速度的大小和方向分别为 \n22\naaa n \n\n aantan"
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "circular-003",
+      "revision": 1,
+      "status": "approved",
+      "topic": "circle",
+      "knowledge_ids": [
+        "角速度与速率"
+      ],
+      "difficulty": "basic",
+      "max_score": 1,
+      "public": {
+        "type": "numeric",
+        "stem": "质点沿半径2 m的圆周运动，角速度为3 rad/s，其速率是多少？",
+        "answer_format": {
+          "value_type": "decimal",
+          "required_unit": "m/s"
+        }
+      },
+      "grading": {
+        "method": "numeric_tolerance",
+        "expected_value": "6",
+        "canonical_unit": "m/s",
+        "accepted_units": [
+          "m/s"
+        ],
+        "absolute_tolerance": "0.01",
+        "relative_tolerance": "0.001"
+      },
+      "teaching": {
+        "explanation": "由v=rω=2×3=6 m/s。",
+        "wrong_option_tags": {},
+        "origin": "基于课件概念/公式自编，数值并非课件原题",
+        "source_status": "verified",
+        "sources": [
+          {
+            "doc_id": "d071e64a9d52e0f45bebd0b36c96c204cba2da780be0fe72aaff5569f9f5b4e9",
+            "document_name": "1-2 圆周运动.pdf",
+            "page": 4,
+            "evidence": "第一章     质点运动学 \n 1-2 圆周运动 \n物理学 \n第六版 \n4 \n二    圆周运动的运动描述 \n角坐标(位置) \n)(t\n角速度 \nttt d\ndlim\n0\n   　\n单位：rad·s-1 \nx\ny\no\nr\n\nA \n\nB \n 速率 \nrv\n;ΔΔlimΔΔlim 0Δ0Δ tθrts tt   　v\nttt\nd\nd ereets   vv\n 速度"
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "particle-001",
+      "revision": 1,
+      "status": "approved",
+      "topic": "particle",
+      "knowledge_ids": [
+        "位移与路程"
+      ],
+      "difficulty": "basic",
+      "max_score": 1,
+      "public": {
+        "type": "single_choice",
+        "stem": "关于位移与路程，哪一项正确？",
+        "options": [
+          {
+            "id": "A",
+            "text": "两者都是矢量"
+          },
+          {
+            "id": "B",
+            "text": "两者都是标量"
+          },
+          {
+            "id": "C",
+            "text": "位移是矢量，路程是标量"
+          },
+          {
+            "id": "D",
+            "text": "路程总等于位移大小"
+          }
+        ]
+      },
+      "grading": {
+        "method": "exact_option",
+        "correct_option_id": "C"
+      },
+      "teaching": {
+        "explanation": "课件第7页：位移是矢量，路程是标量。",
+        "wrong_option_tags": {
+          "A": "需要复习：位移与路程",
+          "B": "需要复习：位移与路程",
+          "D": "需要复习：位移与路程"
+        },
+        "origin": "基于课件概念/公式自编，数值并非课件原题",
+        "source_status": "verified",
+        "sources": [
+          {
+            "doc_id": "416155452d39bfdfcb3efb9e8f972b058556022cd178b7b727e2bec8f4353b95",
+            "document_name": "1-1 质点运动的描述.pdf",
+            "page": 7,
+            "evidence": "1-1  质点运动的描述 \n第一章     质点运动学 \n物理学 \n第六 版 \n7 \n4    路程(     ) \ns\n),,( 1111 zyxP\n),,( 2222 zyxP\n)( 1tr\n1P\n)( 2tr\n2P\nx\ny\nO\nz\n从P1到P2： \n路程 \n21PPs\ns\n's\n(3)  位移是矢量，路程是标量． \n位移与路程的区别 \n(1) 两点间位移是唯\n一的． \nr\n(2) 一般情况        ． \nsr Δ"
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "particle-002",
+      "revision": 1,
+      "status": "approved",
+      "topic": "particle",
+      "knowledge_ids": [
+        "瞬时速度方向"
+      ],
+      "difficulty": "basic",
+      "max_score": 1,
+      "public": {
+        "type": "single_choice",
+        "stem": "曲线运动中，质点在某点的瞬时速度方向是？",
+        "options": [
+          {
+            "id": "A",
+            "text": "沿该点轨迹切线，指向运动方向"
+          },
+          {
+            "id": "B",
+            "text": "总指向坐标原点"
+          },
+          {
+            "id": "C",
+            "text": "总与轨迹垂直"
+          },
+          {
+            "id": "D",
+            "text": "总与位移方向一致"
+          }
+        ]
+      },
+      "grading": {
+        "method": "exact_option",
+        "correct_option_id": "A"
+      },
+      "teaching": {
+        "explanation": "课件第11页：速度方向沿轨迹切线向前。",
+        "wrong_option_tags": {
+          "B": "需要复习：瞬时速度方向",
+          "C": "需要复习：瞬时速度方向",
+          "D": "需要复习：瞬时速度方向"
+        },
+        "origin": "基于课件概念/公式自编，数值并非课件原题",
+        "source_status": "verified",
+        "sources": [
+          {
+            "doc_id": "416155452d39bfdfcb3efb9e8f972b058556022cd178b7b727e2bec8f4353b95",
+            "document_name": "1-1 质点运动的描述.pdf",
+            "page": 11,
+            "evidence": "1-1  质点运动的描述 \n第一章     质点运动学 \n物理学 \n第六 版 \n11 \n当       时, \n0t\nt\nd\nd ets v\n速度方向  切线向前 \nd\nd\ns\ntv\n速度大小 \nsr dd \n速度    的值    速率 \nv"
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "particle-003",
+      "revision": 1,
+      "status": "approved",
+      "topic": "particle",
+      "knowledge_ids": [
+        "平均速度"
+      ],
+      "difficulty": "basic",
+      "max_score": 1,
+      "public": {
+        "type": "numeric",
+        "stem": "质点沿x轴在2 s内从x=1 m运动到x=11 m，平均速度的x分量是多少？",
+        "answer_format": {
+          "value_type": "decimal",
+          "required_unit": "m/s"
+        }
+      },
+      "grading": {
+        "method": "numeric_tolerance",
+        "expected_value": "5",
+        "canonical_unit": "m/s",
+        "accepted_units": [
+          "m/s"
+        ],
+        "absolute_tolerance": "0.01",
+        "relative_tolerance": "0.001"
+      },
+      "teaching": {
+        "explanation": "平均速度为位移除以时间：(11-1)/2=5 m/s。",
+        "wrong_option_tags": {},
+        "origin": "基于课件概念/公式自编，数值并非课件原题",
+        "source_status": "verified",
+        "sources": [
+          {
+            "doc_id": "416155452d39bfdfcb3efb9e8f972b058556022cd178b7b727e2bec8f4353b95",
+            "document_name": "1-1 质点运动的描述.pdf",
+            "page": 9,
+            "evidence": "1-1  质点运动的描述 \n第一章     质点运动学 \n物理学 \n第六 版 \n9 \n三 速度 \n1   平均速度 \n)()( trttrr  \n        在     时间内，质点\n位移为 \nt\nr\n)( ttr \nB \n)(tr\nA \nx\ny\ns  \no\njyix  　　\nt\nrv  \njtyitx  \nji yx\n vv "
+          }
+        ]
+      }
+    }
+  ]
+}

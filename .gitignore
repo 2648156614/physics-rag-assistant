@@ -6,3 +6,4 @@ model_cache/
 vector_data/
 .env
 *.log
+/runtime/learning/
